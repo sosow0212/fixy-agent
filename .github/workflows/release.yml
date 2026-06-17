@@ -1,0 +1,56 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: ver
+        run: |
+          TAG="${GITHUB_REF_NAME}"          # e.g. v0.2.0
+          VER="${TAG#v}"                    # e.g. 0.2.0
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "fixy-agent ${{ steps.ver.outputs.version }}"
+          generate_release_notes: true
+          body: |
+            ## 설치
+
+            ```bash
+            curl -fsSL https://raw.githubusercontent.com/${{ github.repository_owner }}/fixy-agent/${{ steps.ver.outputs.tag }}/install.sh | bash
+            ```
+
+            > **`${{ github.repository_owner }}`** 를 본인 GitHub ID 로 교체하세요. 이 레포를 본인 계정에 push(또는 fork)한 뒤 실행합니다.
+            > 태그(`${{ steps.ver.outputs.tag }}`)로 핀해 설치하면 이 버전으로 고정됩니다. 최신을 받으려면 태그를 빼고 `/main/` 으로 받으세요.
+
+            ## 업데이트
+
+            같은 명령을 다시 실행하면 됩니다(`install.sh` 가 pull + 재링크).
+
+            ## 제거
+
+            ```bash
+            curl -fsSL https://raw.githubusercontent.com/${{ github.repository_owner }}/fixy-agent/${{ steps.ver.outputs.tag }}/uninstall.sh | bash
+            ```
+
+            ---
+
+            변경 내역은 자동으로 생성됩니다. 자세한 커밋 목록은 [여기](../../commits/${{ steps.ver.outputs.tag }})에서 확인하세요.

@@ -1,5 +1,7 @@
 # fixy-agent
 
+[![ci](https://github.com/<당신의-GitHub-ID>/fixy-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/<당신의-GitHub-ID>/fixy-agent/actions/workflows/ci.yml)
+
 > **팀이 함께 키우는 자가개선형 개발 에이전트** — opencode 기반 · TypeScript
 
 `@fixy` 는 평범한 코딩 에이전트처럼 프론트·백엔드·인프라 작업을 수행합니다. 다른 점은 **일하면서 배운다**는 것입니다. 당신이 "아니 그게 아니라…"라고 지적하면 그 교훈을 기록하고, 같은 류가 쌓이면 재사용 가능한 **스킬**로 만들어 **GitHub PR 로 팀과 공유**합니다. 시간이 지날수록 팀 전체가 같은 실수를 반복하지 않게 됩니다.
@@ -82,14 +84,39 @@ fixy 는 대신 **증거가 쌓인 만큼 신뢰도를 올립니다.** 한 번 �
 
 필요: **bun ≥ 1.2**, **opencode ≥ 1.17**, **gh**(공유 기능용), git.
 
+### 1줄 설치/업데이트 (권장)
+
 ```bash
-git clone <당신의-포크-URL> ~/.fixy-agent
+curl -fsSL https://raw.githubusercontent.com/<당신의-GitHub-ID>/fixy-agent/main/install.sh | bash
+```
+
+> **`<당신의-GitHub-ID>`** 는 본인 계정으로 교체하세요. 이 레포를 본인 GitHub 에 push(또는 fork)한 뒤 사용합니다.
+
+이 한 줄은:
+- `~/.fixy-agent` 가 **없으면** → 본인 GitHub 에서 clone
+- **있으면** → `git pull` 로 최신 코드 수신 (업데이트)
+- **그리고 항상** → `~/.config/opencode/{agents,commands,plugins,skills}` 에 에이전트·커맨드·플러그인·스킬을 **심볼릭 링크**하고 설치내역(`.install-manifest.json`)을 남김
+
+기존 opencode 설정(`opencode.jsonc`, `oh-my-openagent.json`, 직접 만든 에이전트 등)은 **건드리지 않습니다.**
+
+### 대안 — 직접 클론
+
+```bash
+git clone https://github.com/<당신의-GitHub-ID>/fixy-agent ~/.fixy-agent
 cd ~/.fixy-agent && bash install.sh
 ```
 
-설치는 에이전트·커맨드·플러그인·스킬을 전역 `~/.config/opencode` 에 **심볼릭 링크**하고 설치내역(`.install-manifest.json`)을 남깁니다. 기존 opencode 설정은 **건드리지 않습니다.**
+### 환경변수 (필요할 때만)
 
-→ 전체 절차·환경변수·문제 해결: **[docs/install.md](docs/install.md)**
+| 변수 | 기본값 | 설명 |
+|---|---|---|
+| `FIXY_REPO_URL` | `https://github.com/<당신>/fixy-agent.git` | 다른 위치/포크에서 설치/업데이트 |
+| `FIXY_INSTALL_DIR` | `~/.fixy-agent` | 설치 디렉토리 변경 |
+| `FIXY_BRANCH` | `main` | 받을 브랜치 |
+| `FIXY_SKIP_DEPS=1` | — | 의존성 설치 생략(오프라인/테스트) |
+| `FIXY_GLOBAL_DIR` | `~/.config/opencode` | 링크 대상 디렉토리 변경 |
+
+→ 전체 절차·문제 해결: **[docs/install.md](docs/install.md)**
 
 ---
 
@@ -144,6 +171,21 @@ cd ~/projects/my-app && opencode
 
 ---
 
+## CI / 유지보수
+
+- **PR/Push → 자동 검증**: `.github/workflows/ci.yml` — `bun run typecheck` + 셸 스크립트 `bash -n`/`shellcheck` + **시크릿 스캔**(fixy 안전 게이트). PR 은 CI 통과 후에만 머지.
+- **태그 → GitHub Release**: `v0.x.y` 태그 push 시 `.github/workflows/release.yml` 가 릴리스 노트 + 설치 명령을 자동 생성. 사용자는 `.../v0.x.y/install.sh | bash` 로 **버전 고정 설치** 가능.
+- **Dependabot**: `bun` deps(루트 + `.opencode`)는 주 1회, GitHub Actions 는 월 1회 PR. PR 은 위 CI 가 검증.
+
+> **권장**: 본인 GitHub 의 레포 **Settings → Branches → Branch protection rules** 에서 `main` 브랜치에 **"Require status checks to pass before merging"** 으로 `validate` job 을 필수로 지정하세요.
+
+로컬에서 한 번에 검증:
+```bash
+bun run ci              # typecheck + bash -n + secret:scan
+```
+
+---
+
 ## 문서
 
 - **[레벨 시스템](docs/levels.md)** — 왜 레벨을 나누나, 각 레벨·임계치·승급 규칙
@@ -154,7 +196,20 @@ cd ~/projects/my-app && opencode
 
 ## 업데이트 / 제거
 
+**업데이트** — 설치와 같은 명령을 다시 실행하면 됩니다 (`install.sh` 가 pull + 재링크를 모두 처리):
+
 ```bash
-cd ~/.fixy-agent && bash update.sh      # git pull + 재링크
-cd ~/.fixy-agent && bash uninstall.sh   # 우리 링크만 제거 (설정·개인기록 보존)
+curl -fsSL https://raw.githubusercontent.com/<당신의-GitHub-ID>/fixy-agent/main/install.sh | bash
 ```
+
+**제거** — 우리 링크만 제거 (기존 설정·개인 학습 기록은 보존):
+
+```bash
+# 어디서든
+curl -fsSL https://raw.githubusercontent.com/<당신의-GitHub-ID>/fixy-agent/main/uninstall.sh | bash
+
+# 또는 디렉토리 안에서
+cd ~/.fixy-agent && bash uninstall.sh
+```
+
+레포 디렉토리와 `memory/`(개인 학습)는 그대로 남습니다. 완전 삭제하려면 디렉토리를 직접 지우세요.
