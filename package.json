@@ -9,7 +9,9 @@
     "uninstall:agent": "bash uninstall.sh",
     "update:agent": "bash update.sh",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "deps": "cd .opencode && bun install"
+    "deps": "cd .opencode && bun install",
+    "secret:scan": "bun scripts/secret-scan-ci.ts",
+    "ci": "bun run typecheck && bash -n install.sh uninstall.sh update.sh && bun run secret:scan"
   },
   "engines": {
     "bun": ">=1.2.0",

@@ -1,0 +1,42 @@
+# Dependabot — bun deps 와 GitHub Actions 를 자동으로 갱신한다.
+# PR 이 자동 생성되며, fixy 의 CI(ci.yml) 가 그대로 검증한다.
+version: 2
+
+updates:
+  # 루트 package.json (devDependencies: typescript, zod, @types/node …)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore"
+      prefix-development: "chore(dev)"
+    labels:
+      - "dependencies"
+
+  # .opencode/package.json (플러그인 런타임 — @opencode-ai/plugin 등)
+  - package-ecosystem: "npm"
+    directory: "/.opencode"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore"
+      prefix-development: "chore(dev)"
+    labels:
+      - "dependencies"
+
+  # 워크플로우 액션 버전 (actions/checkout, softprops/action-gh-release …)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+    labels:
+      - "dependencies"
+      - "ci"
